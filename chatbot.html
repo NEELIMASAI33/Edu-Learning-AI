@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chatbot - EduLearn</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 800px;
+            height: 90vh;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 3px solid #764ba2;
+        }
+
+        .chat-header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .chat-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            animation: slideIn 0.3s ease-in;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            word-wrap: break-word;
+            line-height: 1.4;
+        }
+
+        .message.user .message-bubble {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 3px;
+        }
+
+        .message.bot .message-bubble {
+            background: #e9ecef;
+            color: #333;
+            border-bottom-left-radius: 3px;
+        }
+
+        .bot-indicator {
+            font-size: 12px;
+            color: #999;
+            margin-right: 10px;
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .user-indicator {
+            font-size: 12px;
+            color: #999;
+            margin-left: 10px;
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            margin: 10px 0;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #999;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+
+            0%,
+            60%,
+            100% {
+                opacity: 0.5;
+                transform: translateY(0);
+            }
+
+            30% {
+                opacity: 1;
+                transform: translateY(-10px);
+            }
+        }
+
+        .chat-footer {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 30px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .chat-input:focus {
+            border-color: #667eea;
+        }
+
+        .send-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .send-btn:active {
+            transform: translateY(0);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .welcome-message h2 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .welcome-message p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .suggestions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .suggestion-btn {
+            padding: 10px 15px;
+            background: #f0f0f0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .suggestion-btn:hover {
+            background: #e0e0e0;
+            border-color: #667eea;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            padding: 8px 15px;
+            background: #f0f0f0;
+            text-decoration: none;
+            color: #667eea;
+            border-radius: 20px;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .nav-links a:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        /* External Resources Quick Access */
+        .quick-resources {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .quick-resource-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .quick-resource-btn.microsoft {
+            background: linear-gradient(135deg, #00a4ef, #0078d4);
+        }
+
+        .quick-resource-btn.w3schools {
+            background: linear-gradient(135deg, #264de4, #2965f1);
+        }
+
+        .quick-resource-btn.youtube {
+            background: linear-gradient(135deg, #ff0000, #c4302b);
+        }
+
+        .quick-resource-btn.infosys {
+            background: linear-gradient(135deg, #da1884, #a8156e);
+        }
+
+        .quick-resource-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .quick-resource-btn i {
+            font-size: 14px;
+        }
+
+        /* Video suggestion in response */
+        .video-suggestion {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border: 1px solid #667eea;
+            border-radius: 8px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .video-suggestion:hover {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+            transform: translateX(5px);
+        }
+
+        .video-suggestion i {
+            font-size: 24px;
+            color: #ff0000;
+        }
+
+        .video-suggestion-info {
+            flex: 1;
+        }
+
+        .video-suggestion-title {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .video-suggestion-desc {
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* Resource link in response */
+        .resource-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            margin: 5px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            text-decoration: none;
+            color: #667eea;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .resource-link:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .timestamp {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .chat-container {
+                height: 100vh;
+                border-radius: 0;
+            }
+
+            .message-bubble {
+                max-width: 85%;
+            }
+
+            .chat-header h1 {
+                font-size: 20px;
+            }
+
+            .suggestions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c00;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .success-message {
+            background: #efe;
+            color: #060;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>✨ EduLearn AI Assistant (Powered by Gemini)</h1>
+            <p>Your intelligent learning companion - Ask anything, anytime!</p>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div id="welcomeScreen" style="text-align: center; padding: 40px 20px;">
+                <div style="margin-bottom: 30px;">
+                    <h2 style="color: #667eea; font-size: 28px; margin-bottom: 10px;">Welcome to AI Learning Assistant
+                    </h2>
+                    <p style="color: #666; font-size: 16px;">Powered by advanced AI - Here to help you learn better</p>
+                </div>
+
+                <div class="suggestions"
+                    style="margin-top: 30px; max-width: 600px; margin-left: auto; margin-right: auto;">
+                    <div class="suggestion-btn" onclick="sendSuggestion('Explain photosynthesis in simple terms')">
+                        <div style="font-weight: 600; color: #667eea;">📚 Explain a Concept</div>
+                        <div style="font-size: 12px; color: #999; margin-top: 5px;">Get clear explanations with examples
+                        </div>
+                    </div>
+                    <div class="suggestion-btn" onclick="sendSuggestion('Help me solve this quadratic equation')">
+                        <div style="font-weight: 600; color: #667eea;">🧮 Problem Solving</div>
+                        <div style="font-size: 12px; color: #999; margin-top: 5px;">Step-by-step solutions & guidance
+                        </div>
+                    </div>
+                    <div class="suggestion-btn"
+                        onclick="sendSuggestion('What are the best coding practices in Python?')">
+                        <div style="font-weight: 600; color: #667eea;">💻 Code & Programming</div>
+                        <div style="font-size: 12px; color: #999; margin-top: 5px;">Learn best practices & debug code
+                        </div>
+                    </div>
+                    <div class="suggestion-btn" onclick="sendSuggestion('How can I study more effectively?')">
+                        <div style="font-weight: 600; color: #667eea;">🎯 Study Tips</div>
+                        <div style="font-size: 12px; color: #999; margin-top: 5px;">Strategies to learn better & faster
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    style="margin-top: 30px; padding: 20px; background: #f0f7ff; border-radius: 10px; max-width: 500px; margin-left: auto; margin-right: auto;">
+                    <div style="font-weight: 600; color: #667eea; margin-bottom: 10px;">💡 Pro Tips:</div>
+                    <ul style="text-align: left; color: #666; font-size: 13px; padding-left: 20px;">
+                        <li>Be specific in your questions for better answers</li>
+                        <li>Ask follow-up questions to dive deeper</li>
+                        <li>Share code snippets or examples</li>
+                        <li>Ask about concepts related to your courses</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-footer">
+            <div class="input-area">
+                <input type="text" class="chat-input" id="messageInput"
+                    placeholder="Type your question here... (e.g., 'What is photosynthesis?', 'How to solve quadratic equations?')"
+                    autocomplete="off">
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                    <span>Send</span>
+                    <span>➤</span>
+                </button>
+            </div>
+            <div class="nav-links" style="margin-top: 10px;">
+                <a href="/dashboard">📊 Dashboard</a>
+                <a href="/courses">📚 Courses</a>
+                <a href="/profile">👤 Profile</a>
+                <a href="/logout">🚪 Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatMessages = document.getElementById('chatMessages');
+        let welcomeHidden = false;
+
+        // Send message on Enter key
+        messageInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        function sendSuggestion(message) {
+            messageInput.value = message;
+            messageInput.focus();
+            sendMessage();
+        }
+
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+
+            if (!message) {
+                messageInput.focus();
+                return;
+            }
+
+            // Hide welcome screen on first message
+            if (!welcomeHidden) {
+                const welcomeScreen = document.getElementById('welcomeScreen');
+                if (welcomeScreen) {
+                    welcomeScreen.style.display = 'none';
+                    welcomeHidden = true;
+                }
+            }
+
+            // Disable send button
+            sendBtn.disabled = true;
+            messageInput.disabled = true;
+
+            // Display user message
+            addMessageToChat(message, 'user');
+            messageInput.value = '';
+
+            // Show typing indicator
+            const typingId = showTypingIndicator();
+
+            try {
+                // Send message to backend
+                const response = await fetch('/api/chatbot', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                // Remove typing indicator
+                removeElement(typingId);
+
+                if (response.ok) {
+                    const data = await response.json();
+                    addMessageToChat(data.response, 'bot');
+                } else {
+                    addMessageToChat('❌ Sorry, I encountered an error. Please try again!', 'bot');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                removeElement(typingId);
+                addMessageToChat('❌ Sorry, there was a connection error. Please check your internet and try again!', 'bot');
+            } finally {
+                // Re-enable send button
+                sendBtn.disabled = false;
+                messageInput.disabled = false;
+                messageInput.focus();
+            }
+        }
+
+        function addMessageToChat(message, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+
+            const bubbleDiv = document.createElement('div');
+            bubbleDiv.className = 'message-bubble';
+            bubbleDiv.innerHTML = formatMessage(message);
+
+            const indicatorSpan = document.createElement('div');
+            indicatorSpan.className = sender === 'user' ? 'user-indicator' : 'bot-indicator';
+            indicatorSpan.textContent = sender === 'user' ? '👤' : '✨';
+
+            if (sender === 'user') {
+                messageDiv.appendChild(bubbleDiv);
+                messageDiv.appendChild(indicatorSpan);
+            } else {
+                messageDiv.appendChild(indicatorSpan);
+                messageDiv.appendChild(bubbleDiv);
+            }
+
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot';
+            messageDiv.id = 'typing-' + Date.now();
+
+            const indicatorSpan = document.createElement('div');
+            indicatorSpan.className = 'bot-indicator';
+            indicatorSpan.textContent = '✨';
+
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message-bubble';
+            typingDiv.innerHTML = '<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+
+            messageDiv.appendChild(indicatorSpan);
+            messageDiv.appendChild(typingDiv);
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            return messageDiv.id;
+        }
+
+        function removeElement(elementId) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.remove();
+            }
+        }
+
+        function formatMessage(text) {
+            // Escape HTML special characters first (except for the ones we want to format)
+            const escapeHtml = (str) => {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            };
+
+            // Handle headers (# Title)
+            text = text.replace(/^# (.*?)$/gm, '<h2 style="color: #667eea; margin: 15px 0 10px 0; font-size: 1.4em;">$1</h2>');
+            text = text.replace(/^## (.*?)$/gm, '<h3 style="color: #667eea; margin: 12px 0 8px 0; font-size: 1.2em;">$1</h3>');
+            text = text.replace(/^### (.*?)$/gm, '<h4 style="color: #667eea; margin: 10px 0 6px 0; font-size: 1.1em;">$1</h4>');
+
+            // Handle code blocks (```code```)
+            text = text.replace(/```([\s\S]*?)```/g, '<pre style="background: #2d2d2d; color: #f8f8f2; padding: 12px; border-radius: 6px; overflow-x: auto; margin: 10px 0; font-family: \'Courier New\', monospace; font-size: 12px;"><code>$1</code></pre>');
+
+            // Handle inline code (`code`)
+            text = text.replace(/`([^`]+)`/g, '<code style="background: #f0f0f0; padding: 2px 6px; border-radius: 3px; font-family: \'Courier New\', monospace; font-size: 0.9em;">$1</code>');
+
+            // Bold text between **
+            text = text.replace(/\*\*(.*?)\*\*/g, '<strong style="color: #667eea; font-weight: 600;">$1</strong>');
+
+            // Italic text between *
+            text = text.replace(/\*(.*?)\*/g, '<em style="font-style: italic;">$1</em>');
+
+            // Strikethrough text between ~~
+            text = text.replace(/~~(.*?)~~/g, '<del style="color: #999;">$1</del>');
+
+            // Bullet lists (- item or * item)
+            text = text.replace(/^[\-\*] (.*)$/gm, '<li style="margin-left: 20px; margin-bottom: 5px;">$1</li>');
+
+            // Numbered lists (1. item)
+            text = text.replace(/^\d+\. (.*)$/gm, '<li style="margin-left: 20px; margin-bottom: 5px;">$1</li>');
+
+            // Convert URLs to links
+            text = text.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" style="color: #667eea; text-decoration: underline;">$1</a>');
+
+            // Convert line breaks
+            text = text.replace(/\n/g, '<br>');
+
+            // Wrap lists in ul/ol tags
+            if (text.includes('<li')) {
+                text = text.replace(/(<li.*?<\/li>)/gs, '<ul>$1</ul>');
+            }
+
+            return text;
+        }
+
+        // Auto-focus input on page load
+        messageInput.focus();
+
+        // Improved chatbot error handling
+        let retryCount = 0;
+        const MAX_RETRIES = 3;
+
+        window.sendMessage = async function () {
+            const message = messageInput.value.trim();
+
+            if (!message) {
+                messageInput.focus();
+                return;
+            }
+
+            // Hide welcome screen
+            if (!welcomeHidden) {
+                const welcomeScreen = document.getElementById('welcomeScreen');
+                if (welcomeScreen) {
+                    welcomeScreen.style.display = 'none';
+                    welcomeHidden = true;
+                }
+            }
+
+            sendBtn.disabled = true;
+            messageInput.disabled = true;
+
+            addMessageToChat(message, 'user');
+            messageInput.value = '';
+
+            const typingId = showTypingIndicator();
+
+            try {
+                const response = await fetch('/api/chatbot', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message }),
+                    timeout: 30000
+                });
+
+                removeElement(typingId);
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.response) {
+                        addMessageToChat(data.response, 'bot');
+                        retryCount = 0;
+                    } else {
+                        addMessageToChat('❌ No response received. Please try again.', 'bot');
+                    }
+                } else {
+                    if (retryCount < MAX_RETRIES) {
+                        retryCount++;
+                        addMessageToChat(`⚠️ Connection issue. Retrying... (${retryCount}/${MAX_RETRIES})`, 'bot');
+                        setTimeout(() => window.sendMessage(), 2000);
+                    } else {
+                        addMessageToChat('❌ Unable to connect to AI. Please check your internet and try again.', 'bot');
+                        retryCount = 0;
+                    }
+                }
+            } catch (error) {
+                console.error('Chatbot Error:', error);
+                removeElement(typingId);
+
+                if (retryCount < MAX_RETRIES) {
+                    retryCount++;
+                    addMessageToChat(`⚠️ Connection error. Retrying... (${retryCount}/${MAX_RETRIES})`, 'bot');
+                    setTimeout(() => window.sendMessage(), 2000);
+                } else {
+                    addMessageToChat('❌ Connection error. Please check your internet connection.', 'bot');
+                    retryCount = 0;
+                }
+            } finally {
+                sendBtn.disabled = false;
+                messageInput.disabled = false;
+                messageInput.focus();
+            }
+        };
+    </script>
+</body>
+
+</html>

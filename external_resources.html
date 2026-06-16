@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>External Resources - EduLearn AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: #1a1a2e;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .resources-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .resources-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .resources-header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .resources-header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .resources-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .resource-section {
+            background: rgba(15, 52, 96, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+        }
+
+        .resource-section.microsoft {
+            border-top: 4px solid #00a4ef;
+        }
+
+        .resource-section.w3schools {
+            border-top: 4px solid #264de4;
+        }
+
+        .resource-section.youtube {
+            border-top: 4px solid #ff0000;
+        }
+
+        .resource-section.infosys {
+            border-top: 4px solid #da1884;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .section-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+        }
+
+        .microsoft .section-icon {
+            background: linear-gradient(135deg, #00a4ef, #0078d4);
+        }
+
+        .w3schools .section-icon {
+            background: linear-gradient(135deg, #264de4, #2965f1);
+        }
+
+        .youtube .section-icon {
+            background: linear-gradient(135deg, #ff0000, #c4302b);
+        }
+
+        .infosys .section-icon {
+            background: linear-gradient(135deg, #da1884, #a8156e);
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            font-weight: 600;
+        }
+
+        .resource-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .resource-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .resource-item:hover {
+            background: rgba(102, 126, 234, 0.2);
+            transform: translateX(5px);
+        }
+
+        .resource-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .resource-title i {
+            color: #00d4ff;
+        }
+
+        .resource-description {
+            font-size: 0.9em;
+            color: #b0b0b0;
+        }
+
+        .video-thumbnail {
+            position: relative;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .video-thumbnail:hover {
+            background: rgba(255, 0, 0, 0.2);
+            transform: translateX(5px);
+        }
+
+        .video-thumbnail i {
+            font-size: 2em;
+            color: #ff0000;
+            margin-right: 10px;
+        }
+
+        .video-thumbnail .play-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5em;
+            color: #ff0000;
+        }
+
+        .open-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85em;
+            color: #00d4ff;
+            margin-top: 5px;
+        }
+
+        .open-link:hover {
+            text-decoration: underline;
+        }
+
+        .navbar {
+            background: rgba(26, 26, 46, 0.95);
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .navbar-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+        }
+
+        .navbar-brand i {
+            color: #667eea;
+        }
+
+        .navbar-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .nav-link:hover {
+            color: #00d4ff;
+        }
+
+        .nav-link.active {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .resources-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .resources-header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/dashboard" class="navbar-brand">
+                <i class="fas fa-graduation-cap"></i>
+                <span>EduLearn AI</span>
+            </a>
+            <div class="navbar-links">
+                <a href="/dashboard" class="nav-link">Dashboard</a>
+                <a href="/courses" class="nav-link">Courses</a>
+                <a href="/external-resources" class="nav-link active">External Resources</a>
+                <a href="/chat" class="nav-link">AI Assistant</a>
+                <a href="/logout" class="nav-link">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="resources-container">
+        <div class="resources-header">
+            <h1>🌐 External Learning Resources</h1>
+            <p>Access tutorials from Microsoft Learn, W3Schools, Infosys Springboard, and YouTube</p>
+        </div>
+
+        <div class="resources-grid">
+            <!-- Microsoft Learn Section -->
+            <div class="resource-section microsoft">
+                <div class="section-header">
+                    <div class="section-icon">
+                        <i class="fab fa-microsoft" style="color: white;"></i>
+                    </div>
+                    <div class="section-title">Microsoft Learn</div>
+                </div>
+                <div class="resource-list">
+                    {% for item in resources.microsoft %}
+                    <div class="resource-item" onclick="window.open('{{ item.url }}', '_blank')">
+                        <div class="resource-title">
+                            <i class="fas fa-book"></i>
+                            {{ item.title }}
+                        </div>
+                        <div class="resource-description">{{ item.description }}</div>
+                        <span class="open-link"><i class="fas fa-external-link-alt"></i> Open in new tab</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- W3Schools Section -->
+            <div class="resource-section w3schools">
+                <div class="section-header">
+                    <div class="section-icon">
+                        <i class="fas fa-code" style="color: white;"></i>
+                    </div>
+                    <div class="section-title">W3Schools</div>
+                </div>
+                <div class="resource-list">
+                    {% for item in resources.w3schools %}
+                    <div class="resource-item" onclick="window.open('{{ item.url }}', '_blank')">
+                        <div class="resource-title">
+                            <i class="fas fa-code"></i>
+                            {{ item.title }}
+                        </div>
+                        <div class="resource-description">{{ item.description }}</div>
+                        <span class="open-link"><i class="fas fa-external-link-alt"></i> Open in new tab</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- YouTube Section -->
+            <div class="resource-section youtube">
+                <div class="section-header">
+                    <div class="section-icon">
+                        <i class="fab fa-youtube" style="color: white;"></i>
+                    </div>
+                    <div class="section-title">YouTube Tutorials</div>
+                </div>
+                <div class="resource-list">
+                    {% for item in resources.youtube %}
+                    <div class="video-thumbnail"
+                        onclick="playVideo('{{ item.video_id }}', '{{ item.title }}', 'youtube')">
+                        <div class="resource-title">
+                            <i class="fab fa-youtube"></i>
+                            {{ item.title }}
+                        </div>
+                        <div class="resource-description">{{ item.description }}</div>
+                        <span class="play-icon"><i class="fas fa-play-circle"></i></span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Infosys Springboard Section -->
+            <div class="resource-section infosys">
+                <div class="section-header">
+                    <div class="section-icon">
+                        <i class="fas fa-graduation-cap" style="color: white;"></i>
+                    </div>
+                    <div class="section-title">Infosys Springboard</div>
+                </div>
+                <div class="resource-list">
+                    {% for item in resources.infosys %}
+                    <div class="resource-item" onclick="window.open('{{ item.url }}', '_blank')">
+                        <div class="resource-title">
+                            <i class="fas fa-school"></i>
+                            {{ item.title }}
+                        </div>
+                        <div class="resource-description">{{ item.description }}</div>
+                        <span class="open-link"><i class="fas fa-external-link-alt"></i> Open in new tab</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function playVideo(videoId, title, type) {
+            // Redirect to embedded video player
+            window.location.href = `/watch?id=${encodeURIComponent(videoId)}&type=${type}&title=${encodeURIComponent(title)}`;
+        }
+    </script>
+</body>
+
+</html>

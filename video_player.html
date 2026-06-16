@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ video.title }} - EduLearn AI</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        .video-player-container {
+
+            max-width: 1200px;
+
+            margin: 0 auto;
+
+            padding: 20px;
+
+        }
+
+
+
+        .player-layout {
+
+            display: grid;
+
+            grid-template-columns: 1fr 350px;
+
+            gap: 20px;
+
+            margin-bottom: 30px;
+
+        }
+
+
+
+        .video-wrapper {
+
+            width: 100%;
+
+            border-radius: 10px;
+
+            overflow: hidden;
+
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+
+        }
+
+
+
+        .video-wrapper iframe,
+
+        .video-wrapper video {
+
+            display: block;
+
+            width: 100%;
+
+            height: 600px;
+
+        }
+
+
+
+        .notes-sidebar {
+
+            background: white;
+
+            border-radius: 10px;
+
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+            max-height: 700px;
+
+            overflow-y: auto;
+
+            padding: 0;
+
+        }
+
+
+
+        .notes-header {
+
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+            color: white;
+
+            padding: 15px;
+
+            font-weight: bold;
+
+            position: sticky;
+
+            top: 0;
+
+            border-radius: 10px 10px 0 0;
+
+        }
+
+
+
+        .notes-list {
+
+            padding: 10px;
+
+        }
+
+
+
+        .note-item {
+
+            padding: 12px;
+
+            margin: 8px 0;
+
+            background: #f8f9fa;
+
+            border-left: 3px solid #667eea;
+
+            border-radius: 4px;
+
+            cursor: pointer;
+
+            transition: all 0.3s ease;
+
+        }
+
+
+
+        .note-item:hover {
+
+            background: #e8f0fe;
+
+            transform: translateX(5px);
+
+            border-left-color: #764ba2;
+
+        }
+
+
+
+        .note-item.active {
+
+            background: #e8f0fe;
+
+            border-left-color: #764ba2;
+
+            font-weight: bold;
+
+        }
+
+
+
+        .note-topic {
+
+            font-weight: 600;
+
+            color: #333;
+
+            margin-bottom: 4px;
+
+            font-size: 0.9em;
+
+        }
+
+
+
+        .note-summary {
+
+            font-size: 0.8em;
+
+            color: #666;
+
+            overflow: hidden;
+
+            text-overflow: ellipsis;
+
+            white-space: nowrap;
+
+        }
+
+
+
+        .video-info {
+
+            background: white;
+
+            padding: 30px;
+
+            border-radius: 10px;
+
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+            margin-bottom: 20px;
+
+        }
+
+
+
+        .video-info h1 {
+
+            margin: 0 0 15px 0;
+
+            color: #333;
+
+        }
+
+
+
+        .video-meta {
+
+            display: flex;
+
+            gap: 20px;
+
+            margin-bottom: 25px;
+
+            color: #666;
+
+            font-size: 0.95em;
+
+            flex-wrap: wrap;
+
+        }
+
+
+
+        .duration {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 5px;
+
+        }
+
+
+
+        .course-link a {
+
+            color: #667eea;
+
+            text-decoration: none;
+
+        }
+
+
+
+        .course-link a:hover {
+
+            text-decoration: underline;
+
+        }
+
+
+
+        .video-content {
+
+            margin: 25px 0;
+
+            padding: 20px;
+
+            background: #f8f9fa;
+
+            border-radius: 8px;
+
+            border-left: 4px solid #667eea;
+
+        }
+
+
+
+        .video-content h3 {
+
+            margin-top: 0;
+
+            color: #333;
+
+        }
+
+
+
+        .video-content p {
+
+            margin: 0;
+
+            line-height: 1.6;
+
+            color: #555;
+
+        }
+
+
+
+        .video-actions {
+
+            margin: 25px 0;
+
+            display: flex;
+
+            gap: 10px;
+
+            flex-wrap: wrap;
+
+        }
+
+
+
+        .btn {
+
+            display: inline-flex;
+
+            align-items: center;
+
+            gap: 8px;
+
+            padding: 12px 24px;
+
+            border: none;
+
+            border-radius: 8px;
+
+            font-size: 1em;
+
+            cursor: pointer;
+
+            text-decoration: none;
+
+            transition: transform 0.2s, box-shadow 0.2s;
+
+        }
+
+
+
+        .btn-primary {
+
+            background: #667eea;
+
+            color: white;
+
+        }
+
+
+
+        .btn-primary:hover {
+
+            transform: translateY(-2px);
+
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+
+        }
+
+
+
+        .btn-secondary {
+
+            background: #6c757d;
+
+            color: white;
+
+        }
+
+
+
+        .btn-secondary:hover {
+
+            transform: translateY(-2px);
+
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.4);
+
+        }
+
+
+
+        .navigation {
+
+            margin-top: 30px;
+
+        }
+
+
+
+        .notes-modal {
+
+            display: none;
+
+            position: fixed;
+
+            top: 0;
+
+            left: 0;
+
+            width: 100%;
+
+            height: 100%;
+
+            background: rgba(0, 0, 0, 0.5);
+
+            z-index: 1000;
+
+            overflow-y: auto;
+
+            padding: 20px;
+
+        }
+
+
+
+        .notes-modal.active {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+        }
+
+
+
+        .notes-content {
+
+            background: white;
+
+            border-radius: 12px;
+
+            max-width: 800px;
+
+            width: 100%;
+
+            max-height: 80vh;
+
+            overflow-y: auto;
+
+            padding: 30px;
+
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+
+        }
+
+
+
+        .notes-close {
+
+            position: absolute;
+
+            top: 20px;
+
+            right: 30px;
+
+            font-size: 28px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            color: #667eea;
+
+        }
+
+
+
+        .notes-close:hover {
+
+            color: #764ba2;
+
+        }
+
+
+
+        .note-section {
+
+            margin-bottom: 25px;
+
+            padding-bottom: 20px;
+
+            border-bottom: 1px solid #eee;
+
+        }
+
+
+
+        .note-section:last-child {
+
+            border-bottom: none;
+
+        }
+
+
+
+        .note-section h2 {
+
+            color: #667eea;
+
+            margin: 0 0 10px 0;
+
+            font-size: 1.4em;
+
+        }
+
+
+
+        .note-section p {
+
+            margin: 10px 0;
+
+            line-height: 1.6;
+
+            color: #555;
+
+        }
+
+
+
+        .key-points {
+
+            background: #f0f4ff;
+
+            padding: 15px;
+
+            border-radius: 8px;
+
+            margin: 15px 0;
+
+        }
+
+
+
+        .key-points h4 {
+
+            margin: 0 0 10px 0;
+
+            color: #333;
+
+        }
+
+
+
+        .key-points ul {
+
+            margin: 0;
+
+            padding-left: 20px;
+
+        }
+
+
+
+        .key-points li {
+
+            margin: 8px 0;
+
+            color: #555;
+
+        }
+
+
+
+        .examples {
+
+            background: #fff8f0;
+
+            padding: 15px;
+
+            border-radius: 8px;
+
+            margin: 15px 0;
+
+            font-family: 'Courier New', monospace;
+
+            font-size: 0.9em;
+
+        }
+
+
+
+        .examples h4 {
+
+            margin: 0 0 10px 0;
+
+            color: #333;
+
+        }
+
+
+
+        .examples pre {
+
+            background: #f5f5f5;
+
+            padding: 10px;
+
+            border-radius: 4px;
+
+            overflow-x: auto;
+
+            margin: 8px 0;
+
+        }
+
+
+
+        @media (max-width: 768px) {
+
+            .player-layout {
+
+                grid-template-columns: 1fr;
+
+            }
+
+
+
+            .notes-sidebar {
+
+                max-height: 300px;
+
+            }
+
+
+
+            .video-wrapper iframe,
+
+            .video-wrapper video {
+
+                height: 300px;
+
+            }
+
+
+
+            .video-meta {
+
+                flex-direction: column;
+
+                gap: 10px;
+
+            }
+
+
+
+            .video-actions {
+
+                flex-direction: column;
+
+            }
+
+
+
+            .btn {
+
+                width: 100%;
+
+                justify-content: center;
+
+            }
+
+        }
+    </style>
+
+</head>
+
+
+
+<body class="dashboard-body">
+
+    <nav class="navbar">
+
+        <div class="navbar-container">
+
+            <div class="navbar-brand">
+
+                <i class="fas fa-graduation-cap"></i>
+
+                <span>EduLearn AI</span>
+
+            </div>
+
+            <div class="navbar-links">
+
+                <a href="/dashboard" class="nav-link">Dashboard</a>
+
+                <a href="/courses" class="nav-link">Courses</a>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+
+
+    <div class="video-player-container">
+
+        <div class="player-layout">
+
+            <div>
+
+                <div class="video-wrapper">
+
+                    {% if video.video_url.startswith('/static') %}
+
+                    <video width="100%" height="600" controls style="display: block; background: #000;">
+
+                        <source src="{{ video.video_url }}" type="video/mp4">
+
+                        Your browser does not support the video tag.
+
+                    </video>
+
+                    {% else %}
+
+                    <iframe src="{{ video.video_url }}" frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen style="width: 100%; height: 600px; border-radius: 10px;">
+
+                    </iframe>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+
+            <!-- Lesson Notes Sidebar -->
+
+            <div class="notes-sidebar" id="notesSidebar">
+
+                <div class="notes-header">
+
+                    <i class="fas fa-book"></i> Study Notes ({{ lesson.title }})
+
+                </div>
+
+                <div class="notes-list" id="notesList">
+
+                    <p style="padding: 15px; color: #666; text-align: center;">Loading notes...</p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="video-info">
+
+            <h1>{{ video.title }}</h1>
+
+            <div class="video-meta">
+
+                <span class="duration"><i class="fas fa-clock"></i> {{ video.duration // 60 }} minutes</span>
+
+                <span class="course-link">
+
+                    <a href="{{ url_for('course_detail', course_id=course.id) }}">← Back to {{ course.title }}</a>
+
+                </span>
+
+            </div>
+
+
+
+            <div class="video-content">
+
+                <h3>About this lesson</h3>
+
+                <p>{{ lesson.content if lesson.content else "Welcome to this lesson! Watch the video to learn the
+
+                    content." }}</p>
+
+            </div>
+
+
+
+            <div class="video-actions">
+
+                <button onclick="markComplete()" class="btn btn-primary">
+
+                    <i class="fas fa-check"></i> Mark as Complete
+
+                </button>
+
+                <button onclick="openNotesModal()" class="btn btn-primary" style="background: #764ba2;">
+
+                    <i class="fas fa-book"></i> See Full Notes
+
+                </button>
+
+                <a href="/chat" class="btn btn-secondary" style="background: #667eea;">
+
+                    <i class="fas fa-comments"></i> Ask Doubts
+
+                </a>
+
+            </div>
+
+
+
+            <div class="navigation">
+
+                <a href="{{ url_for('course_detail', course_id=course.id) }}" class="btn btn-secondary">
+
+                    <i class="fas fa-arrow-left"></i> Back to Course
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- Full Notes Modal -->
+
+    <div class="notes-modal" id="notesModal">
+
+        <div class="notes-close" onclick="closeNotesModal()">&times;</div>
+
+        <div class="notes-content" id="notesContent">
+
+            <h1 style="color: #667eea; margin-bottom: 20px;">Study Notes - {{ lesson.title }}</h1>
+
+            <p style="text-align: center; color: #666;">Loading comprehensive notes...</p>
+
+        </div>
+
+    </div>
+
+
+
+    <script>
+        let allNotes = [];
+
+        // Load notes on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            loadNotes();
+        });
+
+        function loadNotes() {
+            // For now, show a simple message
+            document.getElementById('notesList').innerHTML = '<p style="padding: 15px; color: #999;">📝 Study notes will be available soon.</p>';
+        }
+
+        function markComplete() {
+            // Get video ID from data attribute
+            var videoElement = document.querySelector('[data-video-id]');
+            var videoId = videoElement ? videoElement.getAttribute('data-video-id') : 1;
+
+            fetch('/api/video/complete/' + videoId, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('✅ Video marked as complete!');
+                    } else {
+                        alert('❌ Error marking video as complete');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('❌ Error marking video as complete');
+                });
+        }
+
+        function openNotesModal() {
+            alert('📝 Full notes feature will be available soon!');
+        }
+
+        function closeNotesModal() {
+            document.getElementById('notesModal').classList.remove('active');
+        }
+    </script>
+
+    <!-- Hidden element to store video ID -->
+    <div style="display: none;" data-video-id="{{ video.id }}"></div>
+
+    <script>
+
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // Enhanced video error handling
+
+            const videoElements = document.querySelectorAll('video, iframe');
+
+            videoElements.forEach(el => {
+
+                el.addEventListener('error', function () {
+
+                    const notice = document.createElement('div');
+
+                    notice.style.cssText = 'background: #f8d7da; color: #721c24; padding: 15px; border-radius: 8px; margin: 10px 0; border-left: 4px solid #dc3545;';
+
+                    notice.innerHTML = '❌ Error loading video. Please refresh the page or try another video.';
+
+                    this.parentElement.insertBefore(notice, this);
+
+                });
+
+            });
+
+        });
+
+    </script>
+
+
+
+
+
+    <script>
+
+        // Enhanced notes functionality
+
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const notesList = document.querySelectorAll('.lesson-note');
+
+
+
+            if (notesList.length === 0) {
+
+                const notesSection = document.querySelector('.notes-sidebar');
+
+                if (notesSection) {
+
+                    notesSection.innerHTML += `
+
+                        <div class="empty-state" style="padding: 20px; text-align: center; color: #999;">
+
+                            <p>📝 No notes yet. Take notes while watching!</p>
+
+                            <button onclick="addNewNote()" style="padding: 8px 16px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer;">
+
+                                + Add Note
+
+                            </button>
+
+                        </div>
+
+                    `;
+
+                }
+
+            }
+
+
+
+            // Add note creation functionality
+
+            window.addNewNote = function () {
+
+                const text = prompt('Enter your note:');
+
+                if (text) {
+
+                    const note = document.createElement('div');
+
+                    note.className = 'lesson-note';
+
+                    note.innerHTML = `
+
+                        <div class="note-item">
+
+                            <p>${text}</p>
+
+                            <small>${new Date().toLocaleTimeString()}</small>
+
+                        </div>
+
+                    `;
+
+                    document.querySelector('.notes-sidebar').appendChild(note);
+
+                }
+
+            };
+
+        });
+
+    </script>
+
+
+
+</body>
+
+
+
+</html>
